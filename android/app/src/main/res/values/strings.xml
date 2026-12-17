@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Zonevra</string>
+    <string name="title_activity_main">Zonevra</string>
+    <string name="package_name">com.zonevra.app</string>
+    <string name="custom_url_scheme">com.zonevra.app</string>
+    <string name="channel_playback">Reproducción</string>
+    <string name="channel_playback_desc">Lo que está sonando, con controles</string>
+    <string name="action_prev">Anterior</string>
+    <string name="action_next">Siguiente</string>
+    <string name="action_play">Reproducir</string>
+    <string name="action_pause">Pausar</string>
+    <string name="share_label">Buscar en Zonevra</string>
+</resources>

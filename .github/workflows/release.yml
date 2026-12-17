@@ -1,0 +1,76 @@
+name: Publicar Zonevra para Android
+
+# Se ejecuta al subir una etiqueta de versión, por ejemplo: git tag v1.0.0; git push origin v1.0.0
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Instalar y preparar
+        run: |
+          npm ci
+          VERSION=$(node -p "require('./package.json').version")
+          # Versión 1.2.3 → código 10203 (siempre sube al publicar una versión nueva)
+          CODE=$(node -p "const [a,b,c]=require('./package.json').version.split('.').map(Number); a*10000+b*100+c")
+          echo "ZV_VERSION_NAME=$VERSION" >> $GITHUB_ENV
+          echo "ZV_VERSION_CODE=$CODE" >> $GITHUB_ENV
+          node -e "const f='capacitor.config.json',fs=require('fs'),j=JSON.parse(fs.readFileSync(f));j.android.appendUserAgent='ZonevraAndroid/$VERSION';fs.writeFileSync(f,JSON.stringify(j,null,2))"
+          npx cap sync android
+
+      - name: Llave de firma
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "Falta el secreto ANDROID_KEYSTORE_BASE64 (mira el README)"; exit 1; fi
+          echo "$KEYSTORE_B64" | base64 -d > $RUNNER_TEMP/zonevra-release.p12
+          echo "ZV_KEYSTORE_FILE=$RUNNER_TEMP/zonevra-release.p12" >> $GITHUB_ENV
+          echo "ZV_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> $GITHUB_ENV
+
+      - name: Compilar el APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Revisar la firma
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/apksigner verify --print-certs "$APK"
+          mkdir -p out
+          cp "$APK" out/Zonevra.apk
+          cp "$APK" "out/Zonevra-$ZV_VERSION_NAME.apk"
+
+      - name: Publicar en Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', env.ZV_VERSION_NAME) }}
+          name: Zonevra ${{ env.ZV_VERSION_NAME }} para Android
+          body: |
+            Descarga **Zonevra.apk** y ábrelo en tu teléfono. Requiere **Android 8.0 o más**.
+            Si Android pregunta, permite instalar apps de esta fuente (solo la primera vez).
+          files: |
+            out/Zonevra.apk
+            out/Zonevra-${{ env.ZV_VERSION_NAME }}.apk
+          make_latest: true

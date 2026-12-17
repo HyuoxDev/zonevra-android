@@ -1,0 +1,32 @@
+{
+  "appId": "com.zonevra.app",
+  "appName": "Zonevra",
+  "webDir": "www",
+  "server": {
+    "url": "https://www.zonevra.com",
+    "androidScheme": "https",
+    "allowNavigation": [
+      "zonevra.com",
+      "*.zonevra.com",
+      "discord.com",
+      "*.discord.com",
+      "*.supabase.co",
+      "*.paypal.com",
+      "paypal.com",
+      "*.paypalobjects.com"
+    ],
+    "errorPath": "offline.html"
+  },
+  "android": {
+    "appendUserAgent": "ZonevraAndroid/1.0.0",
+    "backgroundColor": "#05070d",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "style": "DARK"
+    }
+  }
+}

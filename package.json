@@ -1,0 +1,20 @@
+{
+  "name": "zonevra-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zonevra para Android (Capacitor): tu música con controles en la notificación y la pantalla bloqueada.",
+  "author": "Hyuox",
+  "license": "UNLICENSED",
+  "scripts": {
+    "sync": "cap sync android",
+    "llave": "node scripts/crear-llave.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/core": "9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0",
+    "node-forge": "1.4.5"
+  }
+}
