@@ -25,7 +25,11 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      # El paquete "tools" ya no existe en Android: se instala solo platform-tools (lo demás lo baja Gradle)
       - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+          log-accepted-android-sdk-licenses: false
 
       - name: Instalar y preparar
         run: |
