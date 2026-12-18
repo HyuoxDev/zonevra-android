@@ -1,6 +1,6 @@
 {
   "name": "zonevra-android",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Zonevra para Android (Capacitor): tu música con controles en la notificación y la pantalla bloqueada.",
   "author": "Hyuox",

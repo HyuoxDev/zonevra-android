@@ -3,6 +3,7 @@ package com.zonevra.app;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.View;
 import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
@@ -17,6 +18,7 @@ import java.util.regex.Pattern;
  * - Atrás: vuelve a la página anterior; en la primera, manda la app al fondo sin cortar la música.
  * - Enlaces de zonevra.com: se abren aquí en vez del navegador.
  * - Compartir: un enlace de YouTube, Spotify, etc. compartido a Zonevra se busca directamente.
+ * - Música de fondo: al salir de la app, la página sigue "visible" para que el audio no se pause.
  */
 public class MainActivity extends BridgeActivity {
 
@@ -50,6 +52,38 @@ public class MainActivity extends BridgeActivity {
                 else moveTaskToBack(true); // como Spotify: la app queda sonando de fondo
             }
         });
+    }
+
+    /*
+     * Al salir de la app, Android le dice a la página que ya no se ve y el navegador interno (WebView) pausa el audio.
+     * Mientras haya una canción en curso, se le dice que sigue visible y que siga corriendo: así suena de fondo
+     * como en Spotify, con los controles en la notificación. Sin canción, se deja dormir para ahorrar batería.
+     * (Android avisa que la ventana se ocultó un poco después de onStop: por eso se repite a los 300 ms y a 1 s.)
+     */
+    @Override
+    public void onPause() {
+        super.onPause();
+        keepPlaying();
+    }
+
+    @Override
+    public void onStop() {
+        super.onStop();
+        keepPlaying();
+        WebView wv = getBridge() != null ? getBridge().getWebView() : null;
+        if (wv != null) {
+            wv.postDelayed(this::keepPlaying, 300);
+            wv.postDelayed(this::keepPlaying, 1000);
+        }
+    }
+
+    private void keepPlaying() {
+        if (!PlaybackService.active()) return;
+        WebView wv = getBridge() != null ? getBridge().getWebView() : null;
+        if (wv == null) return;
+        wv.onResume();
+        wv.resumeTimers();
+        wv.dispatchWindowVisibilityChanged(View.VISIBLE);
     }
 
     // Capacitor la llama también al abrir la app (con el intent de inicio)

@@ -67,6 +67,9 @@ public class PlaybackService extends Service {
     private Bitmap art;
     private boolean foreground = false;
 
+    /** Si hay una canción en curso (sonando o en pausa, con su notificación) */
+    static boolean active() { return current != null; }
+
     static void update(Context ctx, Info info) {
         current = info;
         Intent i = new Intent(ctx, PlaybackService.class).setAction(ACTION_UPDATE);
