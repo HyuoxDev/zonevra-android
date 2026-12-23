@@ -1,0 +1,42 @@
+name: Revisar que compila
+
+# Compila en cada cambio, sin publicar nada. El APK de prueba queda en Actions → Artifacts por 7 días.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+          log-accepted-android-sdk-licenses: false
+      - run: |
+          npm ci
+          VERSION=$(node -p "require('./package.json').version")
+          echo "ZV_VERSION_NAME=$VERSION" >> $GITHUB_ENV
+          npx cap sync android
+      - working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Zonevra-prueba
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 7

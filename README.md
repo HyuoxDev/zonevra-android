@@ -15,6 +15,7 @@ La primera vez Android pide permitir "instalar apps desconocidas" desde tu naveg
 
 - **Música en segundo plano** con notificación (portada, anterior, play/pausa, siguiente), controles en la
   **pantalla bloqueada**, en los **audífonos Bluetooth** y en el **reloj**.
+- **Avisos** de mensajes, invitaciones y lanzamientos aunque la app esté cerrada (Android los revisa cada 15 minutos o más).
 - **Atrás** vuelve a la página anterior; en la primera, la app queda sonando de fondo (como Spotify).
 - **Enlaces de zonevra.com** se abren directo en la app.
 - **Compartir a Zonevra**: comparte un enlace de YouTube, Spotify, Apple Music, SoundCloud o Bandcamp desde otra

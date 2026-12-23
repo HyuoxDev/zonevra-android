@@ -100,6 +100,8 @@ public class MainActivity extends BridgeActivity {
         String target = targetOf(intent);
         if (target == null || getBridge() == null || getBridge().getWebView() == null) return;
         intent.putExtra("zv_done", true);
+        // Con Zonevra ya abierta se cambia de página por dentro: la música sigue
+        if (pageReady && ZonevraMediaPlugin.open(target.substring(SITE.length()))) return;
         final WebView wv = getBridge().getWebView();
         // Al abrir la app se espera un momento a que arranque la página de inicio para no pisarla
         wv.postDelayed(() -> wv.loadUrl(target), pageReady ? 0 : 700);

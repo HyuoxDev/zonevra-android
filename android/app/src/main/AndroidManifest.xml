@@ -52,6 +52,12 @@
             </intent-filter>
         </service>
 
+        <!-- Avisos: pregunta cada tanto si hay algo nuevo -->
+        <service
+            android:name=".AlertsJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
         <!-- Botones de los audífonos y de la notificación -->
         <receiver
             android:name="androidx.media.session.MediaButtonReceiver"
@@ -77,6 +83,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Que los avisos sigan después de reiniciar el teléfono -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Búsqueda por voz de Zonevra -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />

@@ -6,6 +6,8 @@
     <string name="custom_url_scheme">com.zonevra.app</string>
     <string name="channel_playback">Reproducción</string>
     <string name="channel_playback_desc">Lo que está sonando, con controles</string>
+    <string name="channel_alerts">Avisos</string>
+    <string name="channel_alerts_desc">Mensajes, invitaciones y música nueva</string>
     <string name="action_prev">Anterior</string>
     <string name="action_next">Siguiente</string>
     <string name="action_play">Reproducir</string>
